@@ -1,7 +1,9 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const REGISTER_ROLES = ["organizer", "player", "substitute"];
 
 export function validateRegister(body) {
   const { name, email, password } = body ?? {};
+  const role = body?.role ?? "player";
   if (
     typeof name !== "string" ||
     typeof email !== "string" ||
@@ -21,10 +23,13 @@ export function validateRegister(body) {
   if (password.length > 72) {
     return "Password must be at most 72 characters";
   }
+  if (typeof role !== "string" || !REGISTER_ROLES.includes(role)) {
+    return "Role must be organizer, player, or substitute";
+  }
   return null;
 }
 export function validateLogin(body) {
-  const { email, password } = body ?? {};
+  const { email, password, role } = body ?? {};
   if (
     typeof email !== "string" ||
     typeof password !== "string" ||
@@ -32,6 +37,9 @@ export function validateLogin(body) {
     !password
   ) {
     return "Email and password are required";
+  }
+  if (typeof role !== "string" || !REGISTER_ROLES.includes(role)) {
+    return "Select your registered role to log in";
   }
   return null;
 }

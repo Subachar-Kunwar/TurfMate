@@ -7,9 +7,16 @@ name VARCHAR(100) NOT NULL,
 email VARCHAR(255) UNIQUE NOT NULL,
 password_hash TEXT NOT NULL,
 role VARCHAR(20) NOT NULL DEFAULT 'student'
-CHECK (role IN ('admin', 'teacher', 'student')),
+CHECK (role IN ('admin', 'teacher', 'student', 'organizer', 'player', 'substitute')),
 created_at TIMESTAMP NOT NULL DEFAULT NOW()
 )
+`);
+  await pool.query(`
+ALTER TABLE users
+DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users
+ADD CONSTRAINT users_role_check
+CHECK (role IN ('admin', 'teacher', 'student', 'organizer', 'player', 'substitute'))
 `);
 }
 
@@ -27,12 +34,12 @@ export async function findById(id) {
   );
   return result.rows[0];
 }
-export async function createUser(name, email, passwordHash) {
+export async function createUser(name, email, passwordHash, role) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash)
-VALUES ($1, $2, $3)
+    `INSERT INTO users (name, email, password_hash, role)
+VALUES ($1, $2, $3, $4)
 RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash],
+    [name, email, passwordHash, role],
   );
   return result.rows[0];
 }

@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import studentsRoutes from "./src/routes/studentRoutes.js"
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
@@ -11,6 +12,10 @@ import authRoutes from "./src/routes/authRoutes.js"
 const app = express();
 const PORT = 8000;
 
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true,
+}));
 app.use(express.json());
 app.use(cookieParser());
 app.use(logger);
