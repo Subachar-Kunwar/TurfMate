@@ -1,0 +1,20 @@
+/* Invisible link placed over the TurfMate logo baked into the brand panel image */
+.auth-brand-home {
+  position: absolute;
+  top: 4%;
+  left: 7%;
+  z-index: 1;
+  width: 46%;
+  height: 10.5%;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.auth-brand-home:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.auth-brand-home:focus-visible {
+  outline: 3px solid #f5a623;
+  outline-offset: 2px;
+}
