@@ -32,7 +32,7 @@ export async function ensureDatabase(){
         );
 
         if(result.rowCount === 0){
-            await client.query(`CREATE DATABASE ${DB_NAME}`);
+            await client.query(`CREATE DATABASE "${DB_NAME}"`);
             console.log(`Database ${DB_NAME} created`);
         };
     }finally{
@@ -44,7 +44,3 @@ export async function testConnection(){
     console.log("Database connected at", result.rows[0].now);
 }
 export default pool;
-
-
-
-
