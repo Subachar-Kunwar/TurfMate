@@ -6,17 +6,21 @@ id SERIAL PRIMARY KEY,
 name VARCHAR(100) NOT NULL,
 email VARCHAR(255) UNIQUE NOT NULL,
 password_hash TEXT NOT NULL,
-role VARCHAR(20) NOT NULL DEFAULT 'student'
-CHECK (role IN ('admin', 'teacher', 'student', 'organizer', 'player', 'substitute')),
+role VARCHAR(20) NOT NULL DEFAULT 'player'
+CHECK (role IN ('admin', 'organizer', 'player', 'substitute')),
 created_at TIMESTAMP NOT NULL DEFAULT NOW()
 )
 `);
+  // Clean up any leftover roles from the class template before tightening the rule.
   await pool.query(`
-ALTER TABLE users
-DROP CONSTRAINT IF EXISTS users_role_check;
+UPDATE users SET role = 'player'
+WHERE role NOT IN ('admin', 'organizer', 'player', 'substitute')
+`);
+  await pool.query(`
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
 ALTER TABLE users
 ADD CONSTRAINT users_role_check
-CHECK (role IN ('admin', 'teacher', 'student', 'organizer', 'player', 'substitute'))
+CHECK (role IN ('admin', 'organizer', 'player', 'substitute'))
 `);
 }
 
