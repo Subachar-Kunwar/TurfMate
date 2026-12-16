@@ -1,0 +1,112 @@
+.games-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.search-box {
+  display: flex;
+  min-width: 240px;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid #d5d5d8;
+  border-radius: 10px;
+  background: #fff;
+}
+.search-box svg { width: 18px; height: 18px; color: #77777e; }
+.search-box input { width: 100%; min-height: 42px; border: 0; outline: 0; background: transparent; }
+.search-box:focus-within { border-color: var(--dashboard-bright-green); }
+.toolbar-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+
+.plain-select,
+.plain-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #d5d5d8;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+.toolbar-select { width: auto; min-height: 42px; }
+.plain-textarea { resize: vertical; }
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+.game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #e0e2e6;
+  border-radius: 13px;
+  background: #fff;
+}
+.game-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.game-card-header h2 { margin: 0; font-size: 18px; letter-spacing: -0.3px; }
+.game-card-meta { display: grid; gap: 8px; margin: 0; padding: 0; color: #343540; font-size: 14px; list-style: none; }
+.game-card-meta li { display: flex; align-items: center; gap: 8px; }
+.game-card-meta svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--dashboard-bright-green); }
+.game-card-notes { margin: 0; color: #5a5b66; font-size: 13px; }
+.game-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #eceef1;
+  color: #77777e;
+  font-size: 13px;
+}
+.game-card-actions { display: flex; gap: 6px; }
+.game-card-actions button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #d5d5d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #343540;
+  cursor: pointer;
+}
+.game-card-actions button.is-danger { color: #c93a3a; }
+.game-card-actions svg { width: 17px; height: 17px; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 18, 24, 0.55);
+  overflow-y: auto;
+}
+.modal-panel {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 32px);
+  box-sizing: border-box;
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff;
+  overflow-y: auto;
+}
+.game-form h2 { margin: 0 0 18px; font-size: 22px; }
+.game-form p { margin: 0 0 16px; color: #5a5b66; }
+.game-form .field { margin-bottom: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.form-submit { width: auto; padding: 0 22px; }
+
+@media (max-width: 520px) {
+  .form-row { grid-template-columns: 1fr; }
+}

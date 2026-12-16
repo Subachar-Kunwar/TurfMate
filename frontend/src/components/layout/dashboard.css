@@ -1,0 +1,125 @@
+/* Shared styles for the logged-in pages (Games, Payments, Players, Profile). */
+a.user-avatar { text-decoration: none; }
+
+.sidebar-link { cursor: pointer; }
+.sidebar-signout { margin-top: 10px; color: #8a2a2a; cursor: pointer; }
+.sidebar-signout:disabled { opacity: 0.6; cursor: wait; }
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.page-header h1 { margin: 0; font-size: 28px; letter-spacing: -0.6px; }
+.page-header p { margin: 4px 0 0; color: #77777e; font-size: 14px; }
+
+.button-primary,
+.button-secondary,
+.button-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.button-primary { border: 0; background: var(--dashboard-bright-green); color: #fff; }
+.button-primary svg { width: 18px; height: 18px; }
+.button-secondary { border: 1px solid #d5d5d8; background: #fff; color: #202025; }
+.button-danger { border: 0; background: #c93a3a; color: #fff; }
+.button-primary:disabled,
+.button-secondary:disabled,
+.button-danger:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.preview-banner {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #f3e1a6;
+  border-radius: 10px;
+  background: #fff8e1;
+  color: #6b5200;
+  font-size: 13px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid #e0e2e6;
+  border-radius: 13px;
+  background: #fff;
+}
+.stat-card span { color: #77777e; font-size: 13px; }
+.stat-card strong { font-size: 24px; }
+.stat-card .is-good { color: #26783b; }
+.stat-card .is-warn { color: #d89a14; }
+
+.table-panel { min-height: 0; overflow-x: auto; }
+.simple-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.simple-table th {
+  padding: 8px 10px;
+  color: #77777e;
+  font-size: 12px;
+  letter-spacing: 0.8px;
+  text-align: left;
+  text-transform: uppercase;
+}
+.simple-table td { padding: 12px 10px; border-top: 1px solid #eceef1; }
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.status-open { background: #e3f3e7; color: #1d5b2c; }
+.status-closed { background: #fff3d6; color: #8a6200; }
+.status-completed { background: #e6edf9; color: #274a8a; }
+.status-cancelled { background: #fde6e6; color: #9a2b2b; }
+
+.profile-panel { min-height: 0; margin-bottom: 16px; }
+.profile-identity { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.profile-identity h2 { margin: 0 0 6px; }
+.profile-avatar {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dashboard-green);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page-header { flex-direction: column; }
+}
+
+/* "View Games" link inside the next-match card */
+.match-actions a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 0 21px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}

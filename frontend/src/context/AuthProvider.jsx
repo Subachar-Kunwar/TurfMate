@@ -5,7 +5,7 @@ import {
   useState,
 } from 'react'
 import * as authApi from '../api/auth'
-import AuthContext from './auth-context'
+import AuthContext from './AuthContext'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)

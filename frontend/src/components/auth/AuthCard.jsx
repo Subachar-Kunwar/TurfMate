@@ -6,17 +6,21 @@ import Card from '../ui/Card'
 import Input from '../ui/Input'
 import PasswordInput from '../ui/PasswordInput'
 import useAuth from '../../hooks/useAuth'
-import { validateRegistration } from '../../utils/validators'
+import { validateLogin, validateRegistration } from '../../utils/validators'
 
-const roles = ['Organizer', 'Player', 'Substitute']
+const registerRoles = ['Organizer', 'Player', 'Substitute']
+const loginRoles = [...registerRoles, 'Admin']
 
 function AuthCard({ mode = 'login' }) {
   const isRegister = mode === 'register'
   const { authError, login, register } = useAuth()
+  const roles = isRegister ? registerRoles : loginRoles
   const navigate = useNavigate()
   const [role, setRole] = useState(isRegister ? 'Player' : 'Organizer')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState({})
   const [notice, setNotice] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -24,28 +28,30 @@ function AuthCard({ mode = 'login' }) {
     event.preventDefault()
     setNotice(null)
 
-    const formData = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const formData = new FormData(form)
     const name = String(formData.get('name') ?? '')
     const email = String(formData.get('email') ?? '')
     const selectedRole = role.toLowerCase()
 
-    if (isRegister) {
-      const validationError = validateRegistration({
-        confirmPassword,
-        email,
-        name,
-        password,
-        role: selectedRole,
-      })
+    const errors = isRegister
+      ? validateRegistration({
+          acceptedTerms,
+          confirmPassword,
+          email,
+          name,
+          password,
+          role: selectedRole,
+        })
+      : validateLogin({ email, password, role: selectedRole })
 
-      if (validationError) {
-        setNotice({ message: validationError, type: 'error' })
-        return
-      }
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) {
+      return
     }
 
     const credentials = {
-      email,
+      email: email.trim(),
       password,
     }
 
@@ -55,9 +61,13 @@ function AuthCard({ mode = 'login' }) {
       if (isRegister) {
         const result = await register({
           ...credentials,
-          name,
+          name: name.trim(),
           role: selectedRole,
         })
+        form.reset()
+        setPassword('')
+        setConfirmPassword('')
+        setAcceptedTerms(false)
         setNotice({
           message: `${result.message}. You can now log in.`,
           type: 'success',
@@ -92,17 +102,21 @@ function AuthCard({ mode = 'login' }) {
 
       <form
         className={`auth-form${isRegister ? ' register-form' : ''}`}
+        noValidate
         onSubmit={handleSubmit}
       >
         <fieldset className="role-picker">
           <legend>{isRegister ? 'I’m joining as' : 'Log in as'}</legend>
-          <div className="role-options">
+          <div className={`role-options${roles.length > 3 ? ' is-four' : ''}`}>
             {roles.map((option) => (
               <Button
                 aria-pressed={role === option}
                 className={role === option ? 'is-selected' : ''}
                 key={option}
-                onClick={() => setRole(option)}
+                onClick={() => {
+                  setRole(option)
+                  setFieldErrors((current) => ({ ...current, role: undefined }))
+                }}
                 type="button"
                 variant="role"
               >
@@ -110,6 +124,9 @@ function AuthCard({ mode = 'login' }) {
               </Button>
             ))}
           </div>
+          {fieldErrors.role && (
+            <span className="field-error" role="alert">{fieldErrors.role}</span>
+          )}
         </fieldset>
 
         {isRegister && (
@@ -121,11 +138,11 @@ function AuthCard({ mode = 'login' }) {
                 <path d="M5 20v-1.5a7 7 0 0 1 14 0V20z" />
               </svg>
             }
+            error={fieldErrors.name}
             label="Full name"
             maxLength={100}
             name="name"
             placeholder="Ramesh Thapa"
-            required
             type="text"
           />
         )}
@@ -138,23 +155,22 @@ function AuthCard({ mode = 'login' }) {
               <path d="m4 7 8 6 8-6" />
             </svg>
           }
+          error={fieldErrors.email}
           label="Email"
           maxLength={255}
           name="email"
           placeholder="you@example.com"
-          required
           type="email"
         />
 
         <PasswordInput
           autoComplete={isRegister ? 'new-password' : 'current-password'}
+          error={fieldErrors.password}
           label="Password"
           maxLength={isRegister ? 72 : undefined}
-          minLength={isRegister ? 8 : undefined}
           name="password"
           onChange={(event) => setPassword(event.target.value)}
           placeholder={isRegister ? 'At least 8 characters' : '••••••••'}
-          required
           value={password}
         />
 
@@ -162,16 +178,21 @@ function AuthCard({ mode = 'login' }) {
           <>
             <PasswordInput
               autoComplete="new-password"
+              error={fieldErrors.confirmPassword}
               label="Confirm password"
               name="confirmPassword"
               onChange={(event) => setConfirmPassword(event.target.value)}
               placeholder="Re-enter your password"
-              required
               value={confirmPassword}
             />
 
             <label className="terms-row">
-              <input name="terms" required type="checkbox" />
+              <input
+                checked={acceptedTerms}
+                name="terms"
+                onChange={(event) => setAcceptedTerms(event.target.checked)}
+                type="checkbox"
+              />
               <span>
                 I agree to the{' '}
                 <Link state={{ from: '/register' }} to="/terms">
@@ -183,6 +204,9 @@ function AuthCard({ mode = 'login' }) {
                 </Link>
               </span>
             </label>
+            {fieldErrors.terms && (
+              <span className="field-error terms-error" role="alert">{fieldErrors.terms}</span>
+            )}
           </>
         ) : (
           <div className="forgot-row">

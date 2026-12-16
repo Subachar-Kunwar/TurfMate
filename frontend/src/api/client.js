@@ -24,7 +24,7 @@ export async function apiRequest(path, { body, headers, ...options } = {}) {
     })
   } catch (error) {
     const reason = error instanceof Error ? `: ${error.message}` : ''
-    throw new ApiError(`Unable to reach the authentication server${reason}`, 0)
+    throw new ApiError(`Unable to reach the server${reason}`, 0)
   }
 
   if (response.status === 204) {
@@ -41,23 +41,23 @@ export async function apiRequest(path, { body, headers, ...options } = {}) {
       if (!response.ok) {
         throw new ApiError(
           response.status >= 500
-            ? 'The authentication server is unavailable. Please try again.'
+            ? 'The server is unavailable. Please try again.'
             : `Request failed with status ${response.status}`,
           response.status,
         )
       }
 
-      throw new ApiError('The authentication server returned an invalid response.', response.status)
+      throw new ApiError('The server returned an invalid response.', response.status)
     }
   } else if (response.ok) {
-    throw new ApiError('The authentication server returned an empty response.', response.status)
+    throw new ApiError('The server returned an empty response.', response.status)
   }
 
   if (!response.ok) {
     throw new ApiError(
       data?.message ||
         (response.status >= 500
-          ? 'The authentication server is unavailable. Please try again.'
+          ? 'The server is unavailable. Please try again.'
           : `Request failed with status ${response.status}`),
       response.status,
     )
