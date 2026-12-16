@@ -1,19 +1,19 @@
 import express from "express";
 import cors from "cors";
-import studentsRoutes from "./src/routes/studentRoutes.js"
+import gameRoutes from "./src/routes/gameRoutes.js";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
-import { ensureDatabase, testConnection } from "./src/config/db.js";
+import "dotenv/config";
 import { initDb } from "./src/config/initDb.js";
 import cookieParser from "cookie-parser";
 import authRoutes from "./src/routes/authRoutes.js"
 
 const app = express();
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
   credentials: true,
 }));
 app.use(express.json());
@@ -33,20 +33,17 @@ app.get("/api/health", (req, res) => {
 
 app.get("/api/about", (req, res) => {
   res.json({
-    project: "class",
-    version: "v1.2.1",
+    project: "TurfMate",
+    version: "v1.0.0",
   });
 });
 
-app.use("/api/students", studentsRoutes);
+app.use("/api/games", gameRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
 
-// app.listen(PORT, () => {
-//   console.log(`Server is runnin on ${PORT}`);
-// });
 async function start() {
   try{
     await initDb();
@@ -55,7 +52,7 @@ async function start() {
     });
   }catch(error){
     console.error("Could not start the server: ", error.message);
-    process.exit();
+    process.exit(1);
   }
 }
 start()
