@@ -1,13 +1,12 @@
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const registerRoles = new Set(['organizer', 'player', 'substitute'])
-const loginRoles = new Set([...registerRoles, 'admin'])
 
 export const gameStatuses = ['open', 'closed', 'completed', 'cancelled']
 
 // Every validator returns an object of { fieldName: 'message' }.
 // An empty object means the form is valid.
 
-export function validateLogin({ email, password, role }) {
+export function validateLogin({ email, password }) {
   const errors = {}
   const trimmedEmail = email.trim()
 
@@ -19,10 +18,6 @@ export function validateLogin({ email, password, role }) {
 
   if (!password) {
     errors.password = 'Password is required.'
-  }
-
-  if (!loginRoles.has(role)) {
-    errors.role = 'Select the role you registered with.'
   }
 
   return errors

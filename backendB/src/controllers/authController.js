@@ -39,14 +39,6 @@ export async function login(req, res) {
   if (!user || !passwordMatches) {
     throw new AppError("Invalid email or password", 401);
   }
-  const registeredRole = user.role.toLowerCase();
-  if (registeredRole !== req.body.role) {
-    const roleLabel = `${registeredRole[0].toUpperCase()}${registeredRole.slice(1)}`;
-    throw new AppError(
-      `This account is registered as ${roleLabel}. Select that role to log in.`,
-      403,
-    );
-  }
   const token = signToken(user.id);
   res.cookie(COOKIE_NAME, token, cookieOptions);
   res.json({

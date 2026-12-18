@@ -4,8 +4,6 @@ const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // Roles a person can pick when signing up (admins are created with `npm run seed:admin`).
 export const REGISTER_ROLES = ["organizer", "player", "substitute"];
-// Roles allowed to log in.
-export const LOGIN_ROLES = [...REGISTER_ROLES, "admin"];
 export const GAME_STATUSES = ["open", "closed", "completed", "cancelled"];
 
 export function validateRegister(body) {
@@ -43,7 +41,7 @@ export function validateRegister(body) {
 }
 
 export function validateLogin(body) {
-  const { email, password, role } = body ?? {};
+  const { email, password } = body ?? {};
   if (
     typeof email !== "string" ||
     typeof password !== "string" ||
@@ -54,9 +52,6 @@ export function validateLogin(body) {
   }
   if (!EMAIL_REGEX.test(email.trim())) {
     return "Email is not valid";
-  }
-  if (typeof role !== "string" || !LOGIN_ROLES.includes(role)) {
-    return "Select your registered role to log in";
   }
   return null;
 }

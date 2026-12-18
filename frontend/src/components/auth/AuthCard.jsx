@@ -8,13 +8,11 @@ import PasswordInput from '../ui/PasswordInput'
 import useAuth from '../../hooks/useAuth'
 import { validateLogin, validateRegistration } from '../../utils/validators'
 
-const registerRoles = ['Organizer', 'Player', 'Substitute']
-const loginRoles = [...registerRoles, 'Admin']
+const roles = ['Organizer', 'Player', 'Substitute']
 
 function AuthCard({ mode = 'login' }) {
   const isRegister = mode === 'register'
   const { authError, login, register } = useAuth()
-  const roles = isRegister ? registerRoles : loginRoles
   const navigate = useNavigate()
   const [role, setRole] = useState(isRegister ? 'Player' : 'Organizer')
   const [password, setPassword] = useState('')
@@ -43,7 +41,7 @@ function AuthCard({ mode = 'login' }) {
           password,
           role: selectedRole,
         })
-      : validateLogin({ email, password, role: selectedRole })
+      : validateLogin({ email, password })
 
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
@@ -73,7 +71,7 @@ function AuthCard({ mode = 'login' }) {
           type: 'success',
         })
       } else {
-        await login({ ...credentials, role: selectedRole })
+        await login(credentials)
         navigate('/dashboard', { replace: true })
       }
     } catch (error) {
@@ -105,29 +103,31 @@ function AuthCard({ mode = 'login' }) {
         noValidate
         onSubmit={handleSubmit}
       >
-        <fieldset className="role-picker">
-          <legend>{isRegister ? 'I’m joining as' : 'Log in as'}</legend>
-          <div className={`role-options${roles.length > 3 ? ' is-four' : ''}`}>
-            {roles.map((option) => (
-              <Button
-                aria-pressed={role === option}
-                className={role === option ? 'is-selected' : ''}
-                key={option}
-                onClick={() => {
-                  setRole(option)
-                  setFieldErrors((current) => ({ ...current, role: undefined }))
-                }}
-                type="button"
-                variant="role"
-              >
-                {option}
-              </Button>
-            ))}
-          </div>
-          {fieldErrors.role && (
-            <span className="field-error" role="alert">{fieldErrors.role}</span>
-          )}
-        </fieldset>
+        {isRegister && (
+          <fieldset className="role-picker">
+            <legend>I’m joining as</legend>
+            <div className="role-options">
+              {roles.map((option) => (
+                <Button
+                  aria-pressed={role === option}
+                  className={role === option ? 'is-selected' : ''}
+                  key={option}
+                  onClick={() => {
+                    setRole(option)
+                    setFieldErrors((current) => ({ ...current, role: undefined }))
+                  }}
+                  type="button"
+                  variant="role"
+                >
+                  {option}
+                </Button>
+              ))}
+            </div>
+            {fieldErrors.role && (
+              <span className="field-error" role="alert">{fieldErrors.role}</span>
+            )}
+          </fieldset>
+        )}
 
         {isRegister && (
           <Input
