@@ -97,7 +97,7 @@ function GameForm({ game, onCancel, onSubmit }) {
         <button className="button-secondary" disabled={isSubmitting} onClick={onCancel} type="button">
           Cancel
         </button>
-        <button className="submit-button form-submit" disabled={isSubmitting} type="submit">
+        <button className="button-primary" disabled={isSubmitting} type="submit">
           {isSubmitting ? 'Saving...' : isNew ? 'Create game' : 'Save changes'}
         </button>
       </div>

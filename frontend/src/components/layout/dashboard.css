@@ -29,7 +29,9 @@ a.user-avatar { text-decoration: none; }
   font-weight: 650;
   cursor: pointer;
 }
-.button-primary { border: 0; background: var(--dashboard-bright-green); color: #fff; }
+.button-primary { border: 0; background: var(--dashboard-bright-green, #26783b); color: #fff; }
+.button-primary:hover:not(:disabled) { background: #1d6833; }
+.button-secondary:hover:not(:disabled) { background: #f3f4f6; }
 .button-primary svg { width: 18px; height: 18px; }
 .button-secondary { border: 1px solid #d5d5d8; background: #fff; color: #202025; }
 .button-danger { border: 0; background: #c93a3a; color: #fff; }
