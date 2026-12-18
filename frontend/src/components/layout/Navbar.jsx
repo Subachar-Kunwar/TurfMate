@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
+import Logo from '../ui/Logo'
 import Container from './Container'
 
 function Navbar() {
@@ -8,14 +9,7 @@ function Navbar() {
   return (
     <header className="site-navbar">
       <Container className="site-navbar-inner">
-        <Link aria-label="TurfMate home" className="dashboard-brand" to="/">
-          <span className="brand-mark" aria-hidden="true">
-            <span />
-          </span>
-          <span className="brand-name">
-            Turf<span>Mate</span>
-          </span>
-        </Link>
+        <Logo />
 
         <nav aria-label="Main" className="site-nav-links">
           <a href="/#features">Features</a>

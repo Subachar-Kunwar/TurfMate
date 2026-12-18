@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import turfMateLogo from '../../assets/turfmate-logo.png'
 import useAuth from '../../hooks/useAuth'
 import { getUserInitials } from '../../utils/formatters'
 import Icon from '../ui/Icon'
+import Logo from '../ui/Logo'
 import './dashboard.css'
 
 // `roles` limits who sees a link (matches the route-level RBAC in AppRoutes).
@@ -43,9 +43,7 @@ function DashboardLayout({ children }) {
   return (
     <div className="dashboard">
       <header className="dashboard-header">
-        <Link aria-label="TurfMate home" className="dashboard-brand dashboard-header-brand" to="/dashboard">
-          <img alt="TurfMate" src={turfMateLogo} />
-        </Link>
+        <Logo to="/dashboard" />
         <div className="dashboard-header-actions">
           <button
             aria-label="Notifications"

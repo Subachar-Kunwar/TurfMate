@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import Logo from '../components/ui/Logo'
 
 const LAST_UPDATED = 'October 7, 2026'
 
@@ -104,8 +105,7 @@ const css = `
 .tm-terms .tm-back svg{ width:18px; height:18px; flex:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .tm-terms .tm-back:hover{ background:#ffc34a; transform:translateY(-1px); }
 .tm-terms .tm-back:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
-.tm-terms .tm-brand{ font-family:Poppins,sans-serif; font-weight:700; font-size:1.25rem; }
-.tm-terms .tm-brand span{ color:var(--amber); }
+.tm-terms .tm-brand{ display:inline-block; margin-bottom:.25rem; padding:.2rem .7rem; border-radius:10px; background:#fff; }
 .tm-terms h1{ font-family:Poppins,sans-serif; font-weight:700; font-size:clamp(2rem,5vw,3rem); line-height:1.15; margin:1.5rem 0 .5rem; }
 .tm-terms .tm-sub{ margin:0; color:#cfe3d3; max-width:52ch; }
 .tm-terms .tm-updated{ margin-top:1rem; font-size:.9rem; color:#a9c7b0; }
@@ -168,7 +168,7 @@ export default function TermsAndConditions() {
             {backToSignUp ? 'Back to sign up' : 'Back to home'}
           </Link>
           <div className="tm-brand">
-            Turf<span>Mate</span>
+            <Logo />
           </div>
           <h1>Terms &amp; Conditions</h1>
           <p className="tm-sub">
