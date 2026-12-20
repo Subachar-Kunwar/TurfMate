@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import adminRoutes from "./src/routes/adminRoutes.js";
 import gameRoutes from "./src/routes/gameRoutes.js";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
@@ -39,6 +40,7 @@ app.get("/api/about", (req, res) => {
 });
 
 app.use("/api/games", gameRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use(notFound);
