@@ -108,3 +108,11 @@ export async function deleteGame(id) {
   const result = await pool.query("DELETE FROM games WHERE id = $1", [id]);
   return result.rowCount > 0;
 }
+
+// Admin dashboard: how many games exist per status.
+export async function countGamesByStatus() {
+  const result = await pool.query(
+    "SELECT status, COUNT(*)::int AS count FROM games GROUP BY status",
+  );
+  return result.rows;
+}
