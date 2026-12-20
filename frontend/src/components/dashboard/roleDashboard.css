@@ -1,0 +1,93 @@
+/* Shared styles for the four role dashboards (admin, organizer, player, substitute). */
+.welcome-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 18px 22px;
+  border: 1px solid #e0e2e6;
+  border-radius: 13px;
+  background: #fff;
+}
+.welcome-avatar {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dashboard-green, #1d5b2c);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+.welcome-text { min-width: 0; flex: 1; }
+.welcome-text h1 { margin: 0; font-size: 24px; letter-spacing: -0.5px; }
+.welcome-text p { margin: 4px 0 0; color: #77777e; font-size: 14px; }
+.welcome-role {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #e3f3e7;
+  color: #1d5b2c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.next-match-card h2 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 750;
+  letter-spacing: -1.2px;
+  line-height: 1.15;
+}
+
+.game-list { margin: 0; padding: 0; list-style: none; }
+.game-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #eceef1;
+}
+.game-list-item:first-child { border-top: 0; }
+.game-list-item strong { display: block; font-size: 14px; }
+.game-list-item span:not(.status-badge) {
+  display: block;
+  margin-top: 2px;
+  color: #77777e;
+  font-size: 13px;
+}
+
+.quick-links { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.quick-links a {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid #e0e2e6;
+  border-radius: 10px;
+  color: #202025;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.quick-links a:hover { background: #f3f4f6; }
+
+.role-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eceef1;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.role-admin { background: #ece6f9; color: #4b2a8a; }
+.role-organizer { background: #e3f3e7; color: #1d5b2c; }
+.role-player { background: #e6edf9; color: #274a8a; }
+.role-substitute { background: #fff3d6; color: #8a6200; }
+
+.dashboard-panels + .dashboard-panels { margin-top: 14px; }
+
+@media (max-width: 720px) {
+  .welcome-banner { flex-wrap: wrap; }
+}
