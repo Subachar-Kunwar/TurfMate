@@ -28,3 +28,10 @@ export function getUserInitials(user) {
   const emailParts = emailName.split(/[._-]+/).filter(Boolean)
   return emailParts.slice(0, 2).map((part) => part[0].toUpperCase()).join('') || '?'
 }
+
+// "Subachar Kunwar" -> "Subachar". Falls back to the start of the email.
+export function getFirstName(user) {
+  const first = user?.name?.trim().split(/\s+/)[0]
+  if (first) return first
+  return user?.email?.split('@')[0] ?? 'there'
+}
