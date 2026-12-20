@@ -47,3 +47,20 @@ RETURNING ${PUBLIC_COLUMNS}`,
   );
   return result.rows[0];
 }
+
+// Admin dashboard: newest users first (never returns password hashes).
+export async function findAllUsers(limit = 50) {
+  const result = await pool.query(
+    `SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY created_at DESC, id DESC LIMIT $1`,
+    [limit],
+  );
+  return result.rows;
+}
+
+// Admin dashboard: how many accounts exist per role.
+export async function countUsersByRole() {
+  const result = await pool.query(
+    "SELECT role, COUNT(*)::int AS count FROM users GROUP BY role",
+  );
+  return result.rows;
+}
