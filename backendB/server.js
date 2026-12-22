@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import adminRoutes from "./src/routes/adminRoutes.js";
 import gameRoutes from "./src/routes/gameRoutes.js";
+import profileRoutes from "./src/routes/profileRoutes.js";
+import { PUBLIC_UPLOADS_DIR } from "./src/config/paths.js";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
@@ -39,8 +41,23 @@ app.get("/api/about", (req, res) => {
   });
 });
 
+// Serve public uploads (profile photos). File names are random and never
+// reused, so browsers can safely cache them. "nosniff" stops browsers from
+// guessing a different file type than the one we send.
+app.use(
+  "/uploads",
+  express.static(PUBLIC_UPLOADS_DIR, {
+    dotfiles: "deny",
+    index: false,
+    maxAge: "7d",
+    immutable: true,
+    setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+  }),
+);
+
 app.use("/api/games", gameRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/profile", profileRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use(notFound);
