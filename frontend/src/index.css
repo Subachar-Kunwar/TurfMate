@@ -330,11 +330,15 @@ a:focus-visible {
   background: var(--button-green);
 }
 
+/* The tick is drawn with borders (no symbol character), rotated into a check. */
 .terms-row input:checked::after {
-  content: '✓';
-  color: #fff;
-  font-size: 14px;
-  line-height: 1;
+  content: '';
+  width: 5px;
+  height: 10px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 .terms-row a {
