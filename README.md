@@ -65,12 +65,12 @@ The Vite dev server proxies `/api` to the backend.
 - **CRUD** — Games: create, read (list, search, filter, single), update, delete.
 - **RBAC** — enforced on the server (`protect` + `authorize`) and mirrored in the UI.
 
-| Action                    | Admin  | Organizer    | Player | Substitute |
-| ------------------------- | :----: | :----------: | :----: | :--------: |
-| View games                |   ✔    |      ✔       |   ✔    |     ✔      |
-| Create game               |   ✔    |      ✔       |   ✖    |     ✖      |
-| Edit / delete game        | ✔ any  | ✔ own games  |   ✖    |     ✖      |
-| Players page (`/players`) |   ✔    |      ✔       |   ✖    |     ✖      |
+| Action                    | Admin    | Organizer    | Player | Substitute |
+| ------------------------- | :------: | :----------: | :----: | :--------: |
+| View games                | Yes      | Yes          | Yes    | Yes        |
+| Create game               | Yes      | Yes          | No     | No         |
+| Edit / delete game        | Any game | Own games    | No     | No         |
+| Players page (`/players`) | Yes      | Yes          | No     | No         |
 
 ### API
 
