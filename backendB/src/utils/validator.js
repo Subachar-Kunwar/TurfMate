@@ -106,3 +106,40 @@ export function validateGame(body, { isNew = false } = {}) {
   }
   return null;
 }
+
+// Checks the body of "update my profile" (only the name can change).
+export function validateProfile(body) {
+  const { name } = body ?? {};
+  if (typeof name !== "string" || name.trim().length < 2) {
+    return "Name must be at least 2 characters";
+  }
+  if (name.trim().length > 100) {
+    return "Name must be at most 100 characters";
+  }
+  return null;
+}
+
+// Checks the body of "change my password". The new password follows the
+// same rules as registration and must differ from the current one.
+export function validatePasswordChange(body) {
+  const { currentPassword, newPassword } = body ?? {};
+  if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+    return "Current password and new password are required";
+  }
+  if (!currentPassword) {
+    return "Current password is required";
+  }
+  if (newPassword.length < 8) {
+    return "New password must be at least 8 characters";
+  }
+  if (newPassword.length > 72) {
+    return "New password must be at most 72 characters";
+  }
+  if (!/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+    return "New password must contain at least one letter and one number";
+  }
+  if (newPassword === currentPassword) {
+    return "New password must be different from the current password";
+  }
+  return null;
+}
