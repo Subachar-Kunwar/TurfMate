@@ -1,0 +1,32 @@
+/* Round profile picture. The size classes below set width and height. */
+.avatar {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--dashboard-green, #1d5b2c);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The photo fills the circle and is cropped, never stretched. */
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-sm { width: 36px; height: 36px; font-size: 12px; }
+.avatar-md { width: 52px; height: 52px; font-size: 18px; }
+.avatar-lg { width: 96px; height: 96px; font-size: 32px; }
+.avatar-xl { width: 144px; height: 144px; font-size: 48px; }
+
+/* Link that wraps the small avatar in the page header. */
+.header-avatar-link {
+  display: inline-flex;
+  border-radius: 50%;
+  text-decoration: none;
+}
