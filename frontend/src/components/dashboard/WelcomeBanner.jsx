@@ -1,6 +1,8 @@
-import { getFirstName, getUserInitials } from '../../utils/formatters'
+import { getFirstName } from '../../utils/formatters'
+import Avatar from '../ui/Avatar'
 import './roleDashboard.css'
 
+// Role label and one-line description shown in the welcome banner.
 const roleInfo = {
   admin: {
     label: 'Admin',
@@ -20,12 +22,13 @@ const roleInfo = {
   },
 }
 
+// Greeting at the top of every role dashboard: photo, first name, role.
 function WelcomeBanner({ user }) {
   const info = roleInfo[user?.role] ?? { label: '', text: '' }
 
   return (
     <section aria-labelledby="welcome-title" className="welcome-banner">
-      <span aria-hidden="true" className="welcome-avatar">{getUserInitials(user)}</span>
+      <Avatar size="md" user={user} />
       <div className="welcome-text">
         <h1 id="welcome-title">Welcome back, {getFirstName(user)}!</h1>
         <p>{info.text}</p>
