@@ -119,3 +119,63 @@ export function validateGame(values, { isNew = false } = {}) {
 
   return errors
 }
+
+// Checks the "edit my name" form.
+export function validateProfileName({ name }) {
+  const errors = {}
+  const trimmedName = name.trim()
+
+  if (trimmedName.length < 2) {
+    errors.name = 'Enter a name with at least 2 characters.'
+  } else if (trimmedName.length > 100) {
+    errors.name = 'Name must be 100 characters or fewer.'
+  }
+
+  return errors
+}
+
+// Checks the "change my password" form. The new password follows the same
+// rules as registration and must differ from the current one.
+export function validatePasswordChange({ currentPassword, newPassword, confirmPassword }) {
+  const errors = {}
+
+  if (!currentPassword) {
+    errors.currentPassword = 'Enter your current password.'
+  }
+
+  if (newPassword.length < 8) {
+    errors.newPassword = 'New password must be at least 8 characters.'
+  } else if (newPassword.length > 72) {
+    errors.newPassword = 'New password must be 72 characters or fewer.'
+  } else if (!/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+    errors.newPassword = 'New password must contain at least one letter and one number.'
+  } else if (newPassword === currentPassword) {
+    errors.newPassword = 'New password must be different from the current one.'
+  }
+
+  if (!confirmPassword) {
+    errors.confirmPassword = 'Please confirm your new password.'
+  } else if (newPassword !== confirmPassword) {
+    errors.confirmPassword = 'Passwords do not match.'
+  }
+
+  return errors
+}
+
+// Image rules shared with the backend: JPG, PNG or WebP, at most 2 MB.
+export const imageTypes = ['image/jpeg', 'image/png', 'image/webp']
+export const maxImageBytes = 2 * 1024 * 1024
+
+// Returns an error message for a chosen image file, or '' when it is fine.
+export function validateImageFile(file) {
+  if (!file) {
+    return 'Choose an image first.'
+  }
+  if (!imageTypes.includes(file.type)) {
+    return 'Only JPG, PNG or WebP images are allowed.'
+  }
+  if (file.size > maxImageBytes) {
+    return 'Image is too large. The maximum size is 2 MB.'
+  }
+  return ''
+}
