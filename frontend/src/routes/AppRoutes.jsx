@@ -5,6 +5,7 @@ import Home from '../pages/Home'
 import Login from '../pages/Login'
 import NotFound from '../pages/NotFound'
 import Payments from '../pages/Payments'
+import PhotoSetup from '../pages/PhotoSetup'
 import Players from '../pages/Players'
 import Profile from '../pages/Profile'
 import Register from '../pages/Register'
@@ -30,6 +31,12 @@ function AppRoutes() {
         <Route path="/games" element={<ProtectedRoute><Games /></ProtectedRoute>} />
         <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+
+        {/* Photo step shown right after the first login */}
+        <Route
+          path="/setup-photo"
+          element={<ProtectedRoute allowWithoutPhoto><PhotoSetup /></ProtectedRoute>}
+        />
 
         {/* Role restricted (RBAC) */}
         <Route
