@@ -1,9 +1,15 @@
+import AvatarUploader from '../components/profile/AvatarUploader'
+import ChangePasswordForm from '../components/profile/ChangePasswordForm'
+import ProfileDetailsForm from '../components/profile/ProfileDetailsForm'
 import DashboardLayout from '../components/layout/DashboardLayout'
 import useAuth from '../hooks/useAuth'
-import { getUserInitials } from '../utils/formatters'
+import '../components/profile/profile.css'
 
+// "My profile" page: photo, name, password and a few account facts.
 function Profile() {
   const { user } = useAuth()
+
+  // Friendly versions of the role and the sign-up date.
   const roleLabel = user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : ''
   const joined = user?.created_at
     ? new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(user.created_at))
@@ -14,26 +20,30 @@ function Profile() {
       <div className="page-header">
         <div>
           <h1>Profile</h1>
-          <p>Your account details.</p>
+          <p>Manage your photo and account details.</p>
         </div>
       </div>
 
-      <section className="dashboard-panel profile-panel" aria-labelledby="profile-title">
-        <div className="profile-identity">
-          <span className="profile-avatar" aria-hidden="true">{getUserInitials(user)}</span>
-          <div>
-            <h2 id="profile-title">{user?.name}</h2>
-            <span className="status-badge status-open">{roleLabel}</span>
-          </div>
-        </div>
-        <dl className="account-overview-details">
-          <div><dt>Email</dt><dd>{user?.email}</dd></div>
-          <div><dt>Role</dt><dd>{roleLabel}</dd></div>
-          <div><dt>Member since</dt><dd>{joined}</dd></div>
-        </dl>
-      </section>
+      <div className="profile-grid">
+        <section aria-labelledby="photo-title" className="dashboard-panel profile-card profile-card-wide">
+          <h2 id="photo-title">Profile photo</h2>
+          <AvatarUploader />
+        </section>
 
-      <p className="preview-banner">Trust score, badges and playing-time stats are coming in a later sprint.</p>
+        <section aria-labelledby="details-title" className="dashboard-panel profile-card">
+          <h2 id="details-title">Your details</h2>
+          <ProfileDetailsForm />
+          <dl className="account-overview-details">
+            <div><dt>Role</dt><dd>{roleLabel}</dd></div>
+            <div><dt>Member since</dt><dd>{joined}</dd></div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="password-title" className="dashboard-panel profile-card">
+          <h2 id="password-title">Change password</h2>
+          <ChangePasswordForm />
+        </section>
+      </div>
     </DashboardLayout>
   )
 }
