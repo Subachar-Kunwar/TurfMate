@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
-import { getUserInitials } from '../../utils/formatters'
+import Avatar from '../ui/Avatar'
 import Icon from '../ui/Icon'
 import Logo from '../ui/Logo'
 import './dashboard.css'
 
-// `roles` limits who sees a link (matches the route-level RBAC in AppRoutes).
+// Sidebar links. `roles` limits who sees a link (it matches the
+// route-level RBAC in AppRoutes).
 const navigation = [
   { label: 'Home', icon: 'home', to: '/dashboard' },
   { label: 'Games', icon: 'calendar', to: '/games' },
@@ -15,12 +16,14 @@ const navigation = [
   { label: 'Profile', icon: 'profile', to: '/profile' },
 ]
 
+// Page frame for every logged-in page: header, sidebar and content area.
 function DashboardLayout({ children }) {
   const { logout, user } = useAuth()
   const navigate = useNavigate()
   const [logoutError, setLogoutError] = useState('')
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
+  // Signs the user out and returns to the landing page.
   async function handleLogout() {
     setLogoutError('')
     setIsLoggingOut(true)
@@ -36,6 +39,7 @@ function DashboardLayout({ children }) {
     }
   }
 
+  // Only show the sidebar links this role is allowed to open.
   const visibleLinks = navigation.filter(
     (item) => !item.roles || item.roles.includes(user?.role),
   )
@@ -55,13 +59,14 @@ function DashboardLayout({ children }) {
             <Icon name="bell" />
             <span className="notification-dot" />
           </button>
+          {/* The user's photo links to the profile page. */}
           <Link
             aria-label={`Profile of ${user?.name ?? 'user'}`}
-            className="user-avatar"
+            className="header-avatar-link"
             title="Your profile"
             to="/profile"
           >
-            {getUserInitials(user)}
+            <Avatar size="sm" user={user} />
           </Link>
         </div>
       </header>
