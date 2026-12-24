@@ -53,11 +53,29 @@ RETURNING ${PUBLIC_COLUMNS}`,
   return result.rows[0];
 }
 
-// Admin dashboard: newest users first (never returns password hashes).
-export async function findAllUsers(limit = 50) {
+// Admin user list: newest first, with optional search (name or email),
+// optional role filter and a result limit. Never returns password hashes.
+export async function findUsers({ search, role, limit = 50 } = {}) {
+  const conditions = [];
+  const values = [];
+
+  if (search) {
+    values.push(`%${search}%`);
+    conditions.push(
+      `(name ILIKE $${values.length} OR email ILIKE $${values.length})`,
+    );
+  }
+  if (role) {
+    values.push(role);
+    conditions.push(`role = $${values.length}`);
+  }
+
+  values.push(limit);
+  const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const result = await pool.query(
-    `SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY created_at DESC, id DESC LIMIT $1`,
-    [limit],
+    `SELECT ${PUBLIC_COLUMNS} FROM users ${where}
+ORDER BY created_at DESC, id DESC LIMIT $${values.length}`,
+    values,
   );
   return result.rows;
 }
@@ -100,4 +118,33 @@ export async function updatePasswordHash(id, passwordHash) {
     passwordHash,
     id,
   ]);
+}
+
+// How many admin accounts exist (used to protect the last admin).
+export async function countAdmins() {
+  const result = await pool.query(
+    "SELECT COUNT(*)::int AS count FROM users WHERE role = 'admin'",
+  );
+  return result.rows[0].count;
+}
+
+// Admin edit: changes the name and/or role of one user.
+// Fields that are undefined keep their current value.
+export async function updateUserByAdmin(id, { name, role }) {
+  const result = await pool.query(
+    `UPDATE users SET name = COALESCE($1, name), role = COALESCE($2, role)
+WHERE id = $3 RETURNING ${PUBLIC_COLUMNS}`,
+    [name ?? null, role ?? null, id],
+  );
+  return result.rows[0];
+}
+
+// Admin delete: removes the user (their games are removed by the database
+// cascade) and returns the deleted row so the caller can clean up files.
+export async function deleteUserById(id) {
+  const result = await pool.query(
+    `DELETE FROM users WHERE id = $1 RETURNING ${PUBLIC_COLUMNS}`,
+    [id],
+  );
+  return result.rows[0];
 }
