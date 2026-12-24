@@ -3,6 +3,7 @@ import cors from "cors";
 import adminRoutes from "./src/routes/adminRoutes.js";
 import gameRoutes from "./src/routes/gameRoutes.js";
 import profileRoutes from "./src/routes/profileRoutes.js";
+import venueRoutes from "./src/routes/venueRoutes.js";
 import { PUBLIC_UPLOADS_DIR } from "./src/config/paths.js";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
@@ -58,6 +59,7 @@ app.use(
 app.use("/api/games", gameRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/venues", venueRoutes);
 app.use("/api/auth", authRoutes);
 
 app.use(notFound);
