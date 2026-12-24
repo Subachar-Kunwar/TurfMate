@@ -24,7 +24,7 @@ function looksLikeImage(bytes) {
 // missing or is not a real image, it is deleted and the request is rejected.
 export async function checkImageSignature(req, res, next) {
   if (!req.file) {
-    throw new AppError("No image uploaded. Send one image in the 'avatar' field", 400);
+    throw new AppError("No image uploaded. Send one image file", 400);
   }
 
   const handle = await fs.open(req.file.path, "r");
