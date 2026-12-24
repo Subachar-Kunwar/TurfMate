@@ -4,6 +4,8 @@ const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // Roles a person can pick when signing up (admins are created with `npm run seed:admin`).
 export const REGISTER_ROLES = ["organizer", "player", "substitute"];
+// Every role an admin may give to an account.
+export const ALL_ROLES = [...REGISTER_ROLES, "admin"];
 export const GAME_STATUSES = ["open", "closed", "completed", "cancelled"];
 
 export function validateRegister(body) {
@@ -140,6 +142,91 @@ export function validatePasswordChange(body) {
   }
   if (newPassword === currentPassword) {
     return "New password must be different from the current password";
+  }
+  return null;
+}
+
+// Checks the body an admin sends to create a user (any role is allowed).
+export function validateAdminUserCreate(body) {
+  const { name, email, password, role } = body ?? {};
+  if (
+    typeof name !== "string" ||
+    typeof email !== "string" ||
+    typeof password !== "string"
+  ) {
+    return "Name, email and password are required";
+  }
+  if (name.trim().length < 2 || name.trim().length > 100) {
+    return "Name must be between 2 and 100 characters";
+  }
+  if (email.trim().length > 255 || !EMAIL_REGEX.test(email.trim())) {
+    return "Email is not valid";
+  }
+  if (password.length < 8 || password.length > 72) {
+    return "Password must be between 8 and 72 characters";
+  }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return "Password must contain at least one letter and one number";
+  }
+  if (typeof role !== "string" || !ALL_ROLES.includes(role)) {
+    return "Role must be admin, organizer, player, or substitute";
+  }
+  return null;
+}
+
+// Checks the body an admin sends to edit a user. At least one of name or
+// role must be present.
+export function validateAdminUserUpdate(body) {
+  const { name, role } = body ?? {};
+  if (name === undefined && role === undefined) {
+    return "Send a name or a role to update";
+  }
+  if (
+    name !== undefined &&
+    (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)
+  ) {
+    return "Name must be between 2 and 100 characters";
+  }
+  if (role !== undefined && (typeof role !== "string" || !ALL_ROLES.includes(role))) {
+    return "Role must be admin, organizer, player, or substitute";
+  }
+  return null;
+}
+
+// Phone numbers: digits with optional + ( ) - and spaces, 7 to 20 characters.
+const PHONE_REGEX = /^[0-9+()\-\s]{7,20}$/;
+
+// Checks the body used to create or update a venue.
+export function validateVenue(body) {
+  const venue = body ?? {};
+  if (typeof venue.name !== "string" || venue.name.trim().length < 2) {
+    return "Venue name must be at least 2 characters";
+  }
+  if (venue.name.trim().length > 120) {
+    return "Venue name must be at most 120 characters";
+  }
+  if (typeof venue.address !== "string" || venue.address.trim().length < 3) {
+    return "Address must be at least 3 characters";
+  }
+  if (venue.address.trim().length > 200) {
+    return "Address must be at most 200 characters";
+  }
+  if (
+    venue.contact != null &&
+    venue.contact !== "" &&
+    (typeof venue.contact !== "string" || !PHONE_REGEX.test(venue.contact.trim()))
+  ) {
+    return "Contact must be a valid phone number";
+  }
+  const price = Number(venue.price_per_hour ?? 0);
+  if (!Number.isFinite(price) || price < 0 || price > 100000) {
+    return "Price per hour must be between 0 and 100000";
+  }
+  if (
+    venue.amenities != null &&
+    (typeof venue.amenities !== "string" || venue.amenities.length > 300)
+  ) {
+    return "Amenities must be at most 300 characters";
   }
   return null;
 }
