@@ -1,6 +1,7 @@
 import { countGamesByStatus } from "../models/gameModel.js";
-import { countUsersByRole, findAllUsers } from "../models/userModel.js";
+import { countUsersByRole } from "../models/userModel.js";
 
+// Every role and game status, so the dashboard always gets every key.
 const ROLES = ["admin", "organizer", "player", "substitute"];
 const STATUSES = ["open", "closed", "completed", "cancelled"];
 
@@ -15,6 +16,7 @@ function toCounts(rows, keyName, keys) {
 }
 
 // GET /api/admin/stats - admin only
+// Numbers for the admin dashboard: users per role and games per status.
 export async function getStats(req, res) {
   const [userRows, gameRows] = await Promise.all([
     countUsersByRole(),
@@ -27,11 +29,4 @@ export async function getStats(req, res) {
     users: { total: Object.values(users).reduce((a, b) => a + b, 0), byRole: users },
     games: { total: Object.values(games).reduce((a, b) => a + b, 0), byStatus: games },
   });
-}
-
-// GET /api/admin/users - admin only
-export async function getUsers(req, res) {
-  const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
-  const users = await findAllUsers(limit);
-  res.json({ users });
 }
