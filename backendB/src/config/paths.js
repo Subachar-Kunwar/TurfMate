@@ -17,3 +17,6 @@ export const PUBLIC_UPLOADS_DIR = path.join(UPLOADS_ROOT, "public");
 
 // Folder for profile photos.
 export const AVATARS_DIR = path.join(PUBLIC_UPLOADS_DIR, "avatars");
+
+// Folder for venue photos (uploaded by admins, shown to everyone).
+export const VENUES_DIR = path.join(PUBLIC_UPLOADS_DIR, "venues");
