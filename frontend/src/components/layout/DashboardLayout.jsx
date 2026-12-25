@@ -11,8 +11,10 @@ import './dashboard.css'
 const navigation = [
   { label: 'Home', icon: 'home', to: '/dashboard' },
   { label: 'Games', icon: 'calendar', to: '/games' },
+  { label: 'Venues', icon: 'pin', to: '/venues' },
   { label: 'Payments', icon: 'card', to: '/payments' },
   { label: 'Players', icon: 'players', to: '/players', roles: ['organizer', 'admin'] },
+  { label: 'Users', icon: 'users', to: '/admin/users', roles: ['admin'] },
   { label: 'Profile', icon: 'profile', to: '/profile' },
 ]
 
