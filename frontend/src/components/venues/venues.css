@@ -1,0 +1,59 @@
+/* Responsive grid of venue cards: as many columns as fit. */
+.venues-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+
+/* One venue: photo on top, details below. */
+.venue-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e0e2e6;
+  border-radius: 13px;
+  background: #fff;
+}
+
+/* Fixed 16:9 area so every card photo lines up; the photo is cropped to fit. */
+.venue-card-media { aspect-ratio: 16 / 9; background: #1d5b2c; }
+.venue-card-media img,
+.venue-card-media .court-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.venue-card-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 16px 18px 18px; }
+.venue-card-body h2 { margin: 0; font-size: 18px; letter-spacing: -0.3px; }
+.venue-card-meta { display: grid; gap: 6px; margin: 0; padding: 0; color: #343540; font-size: 14px; list-style: none; }
+.venue-card-meta li { display: flex; align-items: center; gap: 8px; }
+.venue-card-meta svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--dashboard-bright-green, #26783b); }
+.venue-price { color: #1d5b2c; font-weight: 700; }
+
+/* Amenity tags such as "Parking" or "Floodlights". */
+.amenity-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.amenity-list li { padding: 3px 10px; border-radius: 999px; background: #eef3ef; color: #2d4a36; font-size: 12px; font-weight: 600; }
+
+.venue-card-footer { display: flex; justify-content: flex-end; gap: 6px; margin-top: auto; padding-top: 12px; border-top: 1px solid #eceef1; }
+.venue-card-footer button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #d5d5d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #343540;
+  cursor: pointer;
+}
+.venue-card-footer button.is-danger { color: #c93a3a; }
+.venue-card-footer svg { width: 17px; height: 17px; }
+
+/* Photo chooser inside the venue form. */
+.venue-photo-field { display: grid; gap: 10px; margin-bottom: 16px; }
+.venue-photo-preview { aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #1d5b2c; }
+.venue-photo-preview img,
+.venue-photo-preview .court-placeholder { display: block; width: 100%; height: 100%; object-fit: cover; }
+.venue-photo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
