@@ -162,20 +162,99 @@ export function validatePasswordChange({ currentPassword, newPassword, confirmPa
   return errors
 }
 
-// Image rules shared with the backend: JPG, PNG or WebP, at most 2 MB.
+// Image rules shared with the backend: JPG, PNG or WebP.
+// Profile photos are limited to 2 MB, venue photos to 5 MB.
 export const imageTypes = ['image/jpeg', 'image/png', 'image/webp']
 export const maxImageBytes = 2 * 1024 * 1024
+export const maxVenueImageBytes = 5 * 1024 * 1024
 
 // Returns an error message for a chosen image file, or '' when it is fine.
-export function validateImageFile(file) {
+export function validateImageFile(file, maxBytes = maxImageBytes) {
   if (!file) {
     return 'Choose an image first.'
   }
   if (!imageTypes.includes(file.type)) {
     return 'Only JPG, PNG or WebP images are allowed.'
   }
-  if (file.size > maxImageBytes) {
-    return 'Image is too large. The maximum size is 2 MB.'
+  if (file.size > maxBytes) {
+    return `Image is too large. The maximum size is ${Math.round(maxBytes / (1024 * 1024))} MB.`
   }
   return ''
+}
+
+// Every role an admin can give to an account.
+export const allRoles = ['admin', 'organizer', 'player', 'substitute']
+
+// Checks the admin "add user" / "edit user" form.
+// A new user needs an email and password; an existing one only name and role.
+export function validateUserForm(values, { isNew }) {
+  const errors = {}
+  const name = values.name.trim()
+
+  if (name.length < 2) {
+    errors.name = 'Enter a name with at least 2 characters.'
+  } else if (name.length > 100) {
+    errors.name = 'Name must be 100 characters or fewer.'
+  }
+
+  if (isNew) {
+    const email = values.email.trim()
+    if (!email) {
+      errors.email = 'Email is required.'
+    } else if (email.length > 255 || !emailPattern.test(email)) {
+      errors.email = 'Enter a valid email address.'
+    }
+
+    if (values.password.length < 8) {
+      errors.password = 'Password must be at least 8 characters.'
+    } else if (values.password.length > 72) {
+      errors.password = 'Password must be 72 characters or fewer.'
+    } else if (!/[A-Za-z]/.test(values.password) || !/\d/.test(values.password)) {
+      errors.password = 'Password must contain at least one letter and one number.'
+    }
+  }
+
+  if (!allRoles.includes(values.role)) {
+    errors.role = 'Choose a role.'
+  }
+
+  return errors
+}
+
+// Phone numbers: digits with optional + ( ) - and spaces, 7 to 20 characters.
+const phonePattern = /^[0-9+()\-\s]{7,20}$/
+
+// Checks the venue form.
+export function validateVenueForm(values) {
+  const errors = {}
+  const name = values.name.trim()
+  const address = values.address.trim()
+  const contact = values.contact.trim()
+
+  if (name.length < 2) {
+    errors.name = 'Venue name must be at least 2 characters.'
+  } else if (name.length > 120) {
+    errors.name = 'Venue name must be 120 characters or fewer.'
+  }
+
+  if (address.length < 3) {
+    errors.address = 'Address must be at least 3 characters.'
+  } else if (address.length > 200) {
+    errors.address = 'Address must be 200 characters or fewer.'
+  }
+
+  if (contact && !phonePattern.test(contact)) {
+    errors.contact = 'Enter a valid phone number.'
+  }
+
+  const price = Number(values.price_per_hour)
+  if (values.price_per_hour === '' || !Number.isFinite(price) || price < 0 || price > 100000) {
+    errors.price_per_hour = 'Enter an amount between 0 and 100000.'
+  }
+
+  if (values.amenities.length > 300) {
+    errors.amenities = 'Amenities must be 300 characters or fewer.'
+  }
+
+  return errors
 }
