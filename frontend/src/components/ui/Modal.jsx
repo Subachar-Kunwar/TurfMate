@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
+import './modal.css'
 
 // Simple dialog. Closes on Escape or a click on the dark backdrop.
 function Modal({ children, label, onClose }) {
+  // Listen for the Escape key while the dialog is open.
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === 'Escape') onClose()
