@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import ManageUsers from '../pages/admin/ManageUsers'
 import Dashboard from '../pages/Dashboard'
 import Games from '../pages/Games'
 import Home from '../pages/Home'
@@ -9,6 +10,7 @@ import PhotoSetup from '../pages/PhotoSetup'
 import Players from '../pages/Players'
 import Profile from '../pages/Profile'
 import Register from '../pages/Register'
+import Venues from '../pages/Venues'
 import TermsAndConditions from '../pages/TermsAndConditions'
 import GuestRoute from './GuestRoute'
 import ProtectedRoute from './ProtectedRoute'
@@ -31,6 +33,7 @@ function AppRoutes() {
         <Route path="/games" element={<ProtectedRoute><Games /></ProtectedRoute>} />
         <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/venues" element={<ProtectedRoute><Venues /></ProtectedRoute>} />
 
         {/* Photo step shown right after the first login */}
         <Route
@@ -48,6 +51,17 @@ function AppRoutes() {
           }
         />
 
+        {/* Admin only */}
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute roles={['admin']}>
+              <ManageUsers />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Anything else */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
