@@ -1,0 +1,27 @@
+/* Name cell in the users table: photo next to the name. */
+.user-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.user-cell strong { display: block; }
+.user-cell small { color: #77777e; }
+
+/* Edit and delete icon buttons at the end of a table row. */
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.row-actions button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #d5d5d8;
+  border-radius: 8px;
+  background: #fff;
+  color: #343540;
+  cursor: pointer;
+}
+.row-actions button.is-danger { color: #c93a3a; }
+.row-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+.row-actions svg { width: 17px; height: 17px; }
+
+/* Small hint under a form field. */
+.field-hint { margin: 6px 0 0; color: #77777e; font-size: 12.5px; }
+
+/* "Showing N users" line under the table. */
+.table-footer { margin: 12px 0 0; color: #77777e; font-size: 13px; }
