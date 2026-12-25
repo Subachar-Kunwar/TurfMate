@@ -1,0 +1,50 @@
+/* Plain select box and text area that match the other inputs. */
+.plain-select,
+.plain-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #d5d5d8;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+.plain-textarea { resize: vertical; }
+
+/* Row of search and filter controls above a list. */
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.list-search {
+  display: flex;
+  min-width: 240px;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid #d5d5d8;
+  border-radius: 10px;
+  background: #fff;
+}
+.list-search svg { width: 18px; height: 18px; color: #77777e; }
+.list-search input { width: 100%; min-height: 42px; border: 0; outline: 0; background: transparent; }
+.list-search:focus-within { border-color: var(--dashboard-bright-green, #26783b); }
+.list-select { width: auto; min-height: 42px; }
+
+/* Hides an element visually but keeps it for screen readers and keyboards. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
