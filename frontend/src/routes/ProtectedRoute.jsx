@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
+import Forbidden from '../pages/Forbidden'
 import AuthLoading from './AuthLoading'
 
 // Only for logged-in users. Pass `roles` to also restrict by role (RBAC), e.g.
@@ -25,9 +26,9 @@ function ProtectedRoute({ children, roles, allowWithoutPhoto = false }) {
     return <Navigate replace to="/setup-photo" />
   }
 
-  // Logged in but the role is not allowed on this page.
+  // Logged in but the role is not allowed on this page: show the 403 page.
   if (roles && !roles.includes(user.role)) {
-    return <Navigate replace to="/dashboard" />
+    return <Forbidden />
   }
 
   return children
