@@ -7,11 +7,15 @@ import useGames from '../hooks/useGames'
 import { getUpcomingGames } from '../utils/gameHelpers'
 import '../components/dashboard/roleDashboard.css'
 
+// Dashboard shown to players: the next game, upcoming games and the games
+// the player has said they are IN for.
 function PlayerDashboard() {
   const { user } = useAuth()
   const { games, error, isLoading } = useGames({ status: 'open' })
 
+  // Games that are still ahead, and the ones this player confirmed.
   const upcoming = getUpcomingGames(games)
+  const confirmed = upcoming.filter((game) => game.my_status === 'in')
 
   return (
     <DashboardLayout>
@@ -33,10 +37,11 @@ function PlayerDashboard() {
         </section>
 
         <section aria-labelledby="game-day-title" className="dashboard-panel">
-          <h2 id="game-day-title">Your game day</h2>
-          <p className="dashboard-empty-state">
-            One-tap IN/OUT confirmation and payment tracking are coming soon.
-          </p>
+          <h2 id="game-day-title">Games I am in</h2>
+          <GameList
+            emptyText="You have not confirmed a game yet. Open Games and choose I'm in."
+            games={confirmed}
+          />
         </section>
       </div>
     </DashboardLayout>
