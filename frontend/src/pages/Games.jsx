@@ -1,34 +1,43 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createGame, deleteGame, getGames, updateGame } from '../api/games'
 import GameCard from '../components/games/GameCard'
 import GameForm from '../components/games/GameForm'
+import RosterDialog from '../components/games/RosterDialog'
 import DashboardLayout from '../components/layout/DashboardLayout'
+import ConfirmDialog from '../components/ui/ConfirmDialog'
 import Icon from '../components/ui/Icon'
 import Modal from '../components/ui/Modal'
 import useAuth from '../hooks/useAuth'
 import useDebounce from '../hooks/useDebounce'
 import { gameStatuses } from '../utils/validators'
 import '../components/games/games.css'
+import '../components/ui/controls.css'
 
+// Games page: everyone browses games; players and substitutes answer IN or
+// OUT; organizers (their own games) and admins create, edit and delete.
 function Games() {
   const { user } = useAuth()
   const isOrganizer = user?.role === 'organizer'
   const canCreate = isOrganizer || user?.role === 'admin'
 
+  // Filters and the data that matches them.
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
   const [mine, setMine] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState({ key: '', games: [], error: '' })
-  const [formState, setFormState] = useState(null) // null | { game?: Game }
-  const [gameToDelete, setGameToDelete] = useState(null)
-  const [deleteError, setDeleteError] = useState('')
-  const [isDeleting, setIsDeleting] = useState(false)
 
+  // Which dialog is open.
+  const [formState, setFormState] = useState(null)
+  const [gameToDelete, setGameToDelete] = useState(null)
+  const [rosterGame, setRosterGame] = useState(null)
+
+  // Wait until the visitor stops typing before asking the server.
   const debouncedSearch = useDebounce(search.trim(), 400)
   const requestKey = `${debouncedSearch}|${status}|${mine}|${reloadKey}`
   const isLoading = result.key !== requestKey
 
+  // Load the games that match the filters.
   useEffect(() => {
     let active = true
 
@@ -41,11 +50,21 @@ function Games() {
     }
   }, [debouncedSearch, status, mine, requestKey])
 
-  const reload = useCallback(() => setReloadKey((key) => key + 1), [])
+  // Forces the list to load again after a change.
+  const reload = () => setReloadKey((key) => key + 1)
 
   // Organizers can edit their own games, admins can edit all (the API enforces this too).
   const canModify = (game) => user?.role === 'admin' || (isOrganizer && game.organizer_id === user.id)
 
+  // Swaps one game in the list after its confirmation numbers changed.
+  function handleGameChange(updated) {
+    setResult((current) => ({
+      ...current,
+      games: current.games.map((game) => (game.id === updated.id ? updated : game)),
+    }))
+  }
+
+  // Saves the game form: create when adding, update when editing.
   async function handleSave(values) {
     if (formState?.game) {
       await updateGame(formState.game.id, values)
@@ -56,18 +75,11 @@ function Games() {
     reload()
   }
 
-  async function handleConfirmDelete() {
-    setDeleteError('')
-    setIsDeleting(true)
-    try {
-      await deleteGame(gameToDelete.id)
-      setGameToDelete(null)
-      reload()
-    } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : 'Could not delete the game.')
-    } finally {
-      setIsDeleting(false)
-    }
+  // Deletes the chosen game, then refreshes the list.
+  async function handleDelete() {
+    await deleteGame(gameToDelete.id)
+    setGameToDelete(null)
+    reload()
   }
 
   return (
@@ -78,7 +90,7 @@ function Games() {
           <p>
             {canCreate
               ? 'Create and manage your weekly futsal games.'
-              : 'Browse upcoming futsal games.'}
+              : 'Browse upcoming games and tell your organizer if you are in.'}
           </p>
         </div>
         {canCreate && (
@@ -89,8 +101,9 @@ function Games() {
         )}
       </div>
 
-      <div className="games-toolbar">
-        <label className="search-box">
+      {/* Search and filters. */}
+      <div className="list-toolbar">
+        <label className="list-search">
           <Icon name="search" />
           <input
             aria-label="Search games"
@@ -103,7 +116,7 @@ function Games() {
 
         <select
           aria-label="Filter by status"
-          className="plain-select toolbar-select"
+          className="plain-select list-select"
           onChange={(event) => setStatus(event.target.value)}
           value={status}
         >
@@ -116,7 +129,7 @@ function Games() {
         </select>
 
         {isOrganizer && (
-          <label className="toolbar-check">
+          <label className="games-mine-check">
             <input checked={mine} onChange={(event) => setMine(event.target.checked)} type="checkbox" />
             My games only
           </label>
@@ -131,6 +144,7 @@ function Games() {
         </p>
       )}
 
+      {/* The game cards. */}
       {!isLoading && result.games.length > 0 && (
         <div className="games-grid">
           {result.games.map((game) => (
@@ -138,41 +152,35 @@ function Games() {
               canModify={canModify(game)}
               game={game}
               key={game.id}
-              onDelete={(selected) => {
-                setDeleteError('')
-                setGameToDelete(selected)
-              }}
+              onDelete={setGameToDelete}
               onEdit={(selected) => setFormState({ game: selected })}
+              onGameChange={handleGameChange}
+              onShowRoster={setRosterGame}
+              role={user?.role}
             />
           ))}
         </div>
       )}
 
+      {/* Create / edit dialog. */}
       {formState && (
         <Modal label="Game form" onClose={() => setFormState(null)}>
           <GameForm game={formState.game} onCancel={() => setFormState(null)} onSubmit={handleSave} />
         </Modal>
       )}
 
+      {/* Delete confirmation. */}
       {gameToDelete && (
-        <Modal label="Confirm delete" onClose={() => !isDeleting && setGameToDelete(null)}>
-          <div className="game-form">
-            <h2>Delete game?</h2>
-            <p>
-              “{gameToDelete.title}” will be permanently removed. This cannot be undone.
-            </p>
-            {deleteError && <p className="form-notice" role="alert">{deleteError}</p>}
-            <div className="form-actions">
-              <button className="button-secondary" disabled={isDeleting} onClick={() => setGameToDelete(null)} type="button">
-                Cancel
-              </button>
-              <button className="button-danger" disabled={isDeleting} onClick={handleConfirmDelete} type="button">
-                {isDeleting ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          message={`"${gameToDelete.title}" and everyone's answers for it will be removed. This cannot be undone.`}
+          onCancel={() => setGameToDelete(null)}
+          onConfirm={handleDelete}
+          title="Delete game?"
+        />
       )}
+
+      {/* Who is IN. */}
+      {rosterGame && <RosterDialog game={rosterGame} onClose={() => setRosterGame(null)} />}
     </DashboardLayout>
   )
 }

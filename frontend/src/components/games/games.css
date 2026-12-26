@@ -1,74 +1,56 @@
-.games-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.search-box {
-  display: flex;
-  min-width: 240px;
-  flex: 1 1 260px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 1px solid #d5d5d8;
-  border-radius: 10px;
-  background: #fff;
-}
-.search-box svg { width: 18px; height: 18px; color: #77777e; }
-.search-box input { width: 100%; min-height: 42px; border: 0; outline: 0; background: transparent; }
-.search-box:focus-within { border-color: var(--dashboard-bright-green); }
-.toolbar-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+/* "My games only" checkbox in the games toolbar. */
+.games-mine-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 
-.plain-select,
-.plain-textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid #d5d5d8;
-  border-radius: 10px;
-  background: #fff;
-  font: inherit;
-  font-size: 14px;
-}
-.toolbar-select { width: auto; min-height: 42px; }
-.plain-textarea { resize: vertical; }
-
+/* Responsive grid of game cards: as many columns as fit. */
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
 }
+
+/* One game: venue picture on top, details below. */
 .game-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px;
+  overflow: hidden;
   border: 1px solid #e0e2e6;
   border-radius: 13px;
   background: #fff;
 }
+
+/* Wide, short picture area; the photo is cropped to fit, never stretched. */
+.game-card-media { aspect-ratio: 16 / 7; background: #1d5b2c; }
+.game-card-media img,
+.game-card-media .court-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.game-card-body { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 16px 18px 18px; }
 .game-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .game-card-header h2 { margin: 0; font-size: 18px; letter-spacing: -0.3px; }
 .game-card-meta { display: grid; gap: 8px; margin: 0; padding: 0; color: #343540; font-size: 14px; list-style: none; }
 .game-card-meta li { display: flex; align-items: center; gap: 8px; }
-.game-card-meta svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--dashboard-bright-green); }
+.game-card-meta svg { width: 17px; height: 17px; flex: 0 0 auto; color: var(--dashboard-bright-green, #26783b); }
 .game-card-notes { margin: 0; color: #5a5b66; font-size: 13px; }
+
 .game-card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid #eceef1;
   color: #77777e;
   font-size: 13px;
 }
-.game-card-actions { display: flex; gap: 6px; }
+.game-card-actions { display: flex; align-items: center; gap: 6px; }
 .game-card-actions button {
   display: grid;
-  width: 34px;
+  min-width: 34px;
   height: 34px;
   place-items: center;
   border: 1px solid #d5d5d8;
@@ -79,33 +61,38 @@
 }
 .game-card-actions button.is-danger { color: #c93a3a; }
 .game-card-actions svg { width: 17px; height: 17px; }
+.game-card-actions .roster-button { padding: 0 12px; font: inherit; font-size: 13px; font-weight: 650; }
 
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(15, 18, 24, 0.55);
-  overflow-y: auto;
-}
-.modal-panel {
-  width: 100%;
-  max-width: 520px;
-  max-height: calc(100vh - 32px);
-  box-sizing: border-box;
-  padding: 24px;
-  border-radius: 16px;
+/* Confirmation area: progress bar, count and answer buttons. */
+.confirm-bar { display: grid; gap: 8px; }
+.confirm-progress { height: 8px; overflow: hidden; border-radius: 999px; background: #e9ece9; }
+.confirm-progress span { display: block; height: 100%; border-radius: 999px; background: var(--dashboard-bright-green, #26783b); }
+.confirm-count { margin: 0; color: #343540; font-size: 13px; font-weight: 650; }
+.confirm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.confirm-btn {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid #d5d5d8;
+  border-radius: 999px;
   background: #fff;
-  overflow-y: auto;
+  color: #202025;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
-.game-form h2 { margin: 0 0 18px; font-size: 22px; }
-.game-form p { margin: 0 0 16px; color: #5a5b66; }
-.game-form .field { margin-bottom: 16px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.confirm-btn.is-in.is-active { border-color: #1d5b2c; background: #1d5b2c; color: #fff; }
+.confirm-btn.is-out.is-active { border-color: #9a2b2b; background: #9a2b2b; color: #fff; }
+.confirm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.confirm-clear { border: 0; background: none; color: #5a5b66; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.confirm-note { margin: 0; color: #77777e; font-size: 13px; }
 
-@media (max-width: 520px) {
-  .form-row { grid-template-columns: 1fr; }
-}
+/* Roster dialog rows. */
+.roster-list { display: grid; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.roster-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #eceef1; }
+.roster-item:first-child { border-top: 0; }
+.roster-name { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.roster-status { padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.roster-status.is-in { background: #e3f3e7; color: #1d5b2c; }
+.roster-status.is-out { background: #fde6e6; color: #9a2b2b; }
+.roster-summary { margin: 0 0 8px; color: #5a5b66; font-size: 14px; }
