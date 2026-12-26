@@ -1,5 +1,6 @@
 import { AppError } from "../utils/AppError.js";
 import { validateGame, GAME_STATUSES } from "../utils/validator.js";
+import { findVenueById } from "../models/venueModel.js";
 import {
   createGame as createGameRecord,
   deleteGame as deleteGameRecord,
@@ -8,6 +9,7 @@ import {
   updateGame as updateGameRecord,
 } from "../models/gameModel.js";
 
+// Reads :id from the URL and makes sure it is a positive whole number.
 function parseId(value) {
   const id = Number(value);
   if (!Number.isInteger(id) || id < 1) {
@@ -16,10 +18,28 @@ function parseId(value) {
   return id;
 }
 
-function normalizeGame(body) {
+// Works out the venue of a game. If a venue from the venues list was chosen
+// its name is copied into the game, so the name stays correct even if the
+// venue is later deleted. Otherwise the typed venue name is used.
+async function resolveVenue(body) {
+  const hasVenueId = body.venue_id != null && body.venue_id !== "";
+  if (!hasVenueId) {
+    return { venue_id: null, venue: body.venue.trim() };
+  }
+
+  const venue = await findVenueById(Number(body.venue_id));
+  if (!venue) {
+    throw new AppError("The selected venue does not exist", 400);
+  }
+  return { venue_id: venue.id, venue: venue.name };
+}
+
+// Cleans the request body into the exact values we store.
+async function normalizeGame(body) {
+  const venue = await resolveVenue(body);
   return {
     title: body.title.trim(),
-    venue: body.venue.trim(),
+    ...venue,
     game_date: body.game_date,
     game_time: body.game_time,
     max_players: Number(body.max_players ?? 12),
@@ -37,6 +57,7 @@ function assertCanModify(user, game) {
 }
 
 // READ (list) - every logged-in role
+// Each game also carries confirmed_count and the viewer's own my_status.
 export async function getGames(req, res) {
   const { search, status, mine } = req.query;
   if (status && !GAME_STATUSES.includes(status)) {
@@ -46,13 +67,14 @@ export async function getGames(req, res) {
     search: typeof search === "string" ? search.trim() : undefined,
     status,
     organizerId: mine === "true" ? req.user.id : undefined,
+    viewerId: req.user.id,
   });
   res.json({ games });
 }
 
 // READ (one) - every logged-in role
 export async function getGameById(req, res) {
-  const game = await findGameById(parseId(req.params.id));
+  const game = await findGameById(parseId(req.params.id), req.user.id);
   if (!game) {
     throw new AppError("Game not found", 404);
   }
@@ -65,7 +87,7 @@ export async function createGame(req, res) {
   if (error) {
     throw new AppError(error, 400);
   }
-  const game = await createGameRecord(req.user.id, normalizeGame(req.body));
+  const game = await createGameRecord(req.user.id, await normalizeGame(req.body));
   res.status(201).json({ message: "Game created successfully", game });
 }
 
@@ -82,7 +104,11 @@ export async function updateGame(req, res) {
   if (error) {
     throw new AppError(error, 400);
   }
-  const game = await updateGameRecord(id, normalizeGame(req.body));
+  const game = await updateGameRecord(
+    id,
+    await normalizeGame(req.body),
+    req.user.id,
+  );
   res.json({ message: "Game updated successfully", game });
 }
 

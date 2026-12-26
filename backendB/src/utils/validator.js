@@ -73,11 +73,21 @@ export function validateGame(body, { isNew = false } = {}) {
   if (game.title.trim().length > 120) {
     return "Title must be at most 120 characters";
   }
-  if (typeof game.venue !== "string" || game.venue.trim().length < 2) {
-    return "Venue must be at least 2 characters";
-  }
-  if (game.venue.trim().length > 150) {
-    return "Venue must be at most 150 characters";
+  // A game points at a venue from the venues list (venue_id) or has a
+  // typed venue name. The typed name is only required without a venue_id.
+  const hasVenueId = game.venue_id != null && game.venue_id !== "";
+  if (hasVenueId) {
+    const venueId = Number(game.venue_id);
+    if (!Number.isInteger(venueId) || venueId < 1) {
+      return "Venue is not valid";
+    }
+  } else {
+    if (typeof game.venue !== "string" || game.venue.trim().length < 2) {
+      return "Venue must be at least 2 characters";
+    }
+    if (game.venue.trim().length > 150) {
+      return "Venue must be at most 150 characters";
+    }
   }
   if (!isRealDate(game.game_date)) {
     return "Game date must be a valid date (YYYY-MM-DD)";
@@ -227,6 +237,15 @@ export function validateVenue(body) {
     (typeof venue.amenities !== "string" || venue.amenities.length > 300)
   ) {
     return "Amenities must be at most 300 characters";
+  }
+  return null;
+}
+
+// Checks the body of "confirm IN or OUT": the status must be "in" or "out".
+export function validateConfirmation(body) {
+  const status = body?.status;
+  if (status !== "in" && status !== "out") {
+    return "Status must be 'in' or 'out'";
   }
   return null;
 }
