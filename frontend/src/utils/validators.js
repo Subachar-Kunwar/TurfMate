@@ -75,7 +75,6 @@ export function validateRegistration({
 export function validateGame(values, { isNew = false } = {}) {
   const errors = {}
   const title = values.title.trim()
-  const venue = values.venue.trim()
 
   if (title.length < 3) {
     errors.title = 'Title must be at least 3 characters.'
@@ -83,10 +82,16 @@ export function validateGame(values, { isNew = false } = {}) {
     errors.title = 'Title must be 120 characters or fewer.'
   }
 
-  if (venue.length < 2) {
-    errors.venue = 'Venue must be at least 2 characters.'
-  } else if (venue.length > 150) {
-    errors.venue = 'Venue must be 150 characters or fewer.'
+  // The venue is either one from the venues list, or a typed name ("other").
+  if (values.venue_choice === '') {
+    errors.venue = 'Choose a venue.'
+  } else if (values.venue_choice === 'other') {
+    const venue = values.venue.trim()
+    if (venue.length < 2) {
+      errors.venue = 'Venue must be at least 2 characters.'
+    } else if (venue.length > 150) {
+      errors.venue = 'Venue must be 150 characters or fewer.'
+    }
   }
 
   if (!values.game_date) {
